@@ -37,10 +37,6 @@ def create_addon(files, browser):
 
 	print('')
 	print(f'**** Creating addon for ${browser} ****')
-	
-	if browser == 'opera' and not os.path.exists(cert):
-		print('Extension certificate does not exist, cannot create .nex file for Opera')
-		return
 
 	for f in files:
 		print('Adding', f)
@@ -64,8 +60,11 @@ def create_addon(files, browser):
 	zf.close()
 
 	if browser == 'opera':
-		#Create .nex
-		os.system('./nex-build.sh %s %s %s' % (output_file, output_file.replace('.zip', '.nex'), cert))
+		if os.path.exists(cert):
+			#Create .nex
+			os.system('./nex-build.sh %s %s %s' % (output_file, output_file.replace('.zip', '.nex'), cert))
+		else:
+			print('Extension certificate does not exist, skipping .nex file for Opera')
 
 
 

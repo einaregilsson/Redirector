@@ -1,0 +1,57 @@
+name: Release Extensions
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and release extensions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Read extension version
+        id: version
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build extensions
+        run: python3 build.py
+
+      - name: List build artifacts
+        run: ls -la build
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}-${{ steps.version.outputs.short_sha }}
+          name: Redirector ${{ steps.version.outputs.version }} (${{ steps.version.outputs.short_sha }})
+          body: |
+            Automated build from commit ${{ github.sha }}.
+
+            Extensions included:
+            - `redirector-chrome.zip` — Chrome
+            - `redirector-edge.zip` — Microsoft Edge
+            - `redirector-firefox.xpi` — Firefox
+            - `redirector-opera.zip` — Opera
+          files: |
+            build/redirector-chrome.zip
+            build/redirector-edge.zip
+            build/redirector-firefox.xpi
+            build/redirector-opera.zip
+          fail_on_unmatched_files: true
