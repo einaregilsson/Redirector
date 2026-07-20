@@ -31,6 +31,7 @@ function importRedirects(source) {
         if (!file) {
             return;
         }
+        source.target.value = '';
 
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -67,15 +68,13 @@ function processImportedData(data) {
             const importedRedirect = new Redirect(redirectData);
             importedRedirect.updateExampleResult();
 
+            if (!importedRedirect.id) {
+                importedRedirect.id = nanoid();
+            }
+
             const existingRedirectIndex = REDIRECTS.findIndex(
                 r => r.id === importedRedirect.id
             );
-
-            if (importedRedirect.id = undefined) {
-                importedRedirect.id = nanoid();
-                //console.log("Assigned new ID:", importedRedirect.id);
-                return importedRedirect.id;
-            }
 
             if (existingRedirectIndex !== -1) {
                 // Check if the imported redirect is different

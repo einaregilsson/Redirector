@@ -4,21 +4,20 @@ var options = {
 };
 var template;
 
-function normalize(r) {
-    let normalizedRedirect = new Redirect(r).toObject();
-    // Check if the redirect already has an ID, assign a new one only if it doesn't
-    if (normalizedRedirect.id === undefined) {
-		normalizedRedirect.id = nanoid();
-		console.log("Assigned new ID:", normalizedRedirect.id);
+function normalize(r, ids) {
+	while (!r.id || ids.has(r.id)) {
+		r.id = nanoid();
 	}
-    return normalizedRedirect;
+	ids.add(r.id);
+	return new Redirect(r).toObject();
 }
 
 // Saves the entire list of redirects to storage.
 function saveChanges() {
 
 	// Clean them up so angular $$hash things and stuff don't get serialized.
-	let arr = REDIRECTS.map(normalize);
+	let ids = new Set();
+	let arr = REDIRECTS.map(r => normalize(r, ids));
 
 	chrome.runtime.sendMessage({
 		type: "save-redirects",
@@ -67,7 +66,7 @@ function renderRedirects() {
         renderSingleRedirect(node, redirect, index);
         fragment.appendChild(node);
     });
-    el('.redirect-rows').appendChild(fragment);
+    el('.redirect-rows').replaceChildren(fragment);
 }
 
 function renderSingleRedirect(node, redirect, index) {
@@ -121,6 +120,7 @@ function duplicateRedirect(index) {
     // Create a new Redirect instance for the duplicate
     let duplicatedRedirect = new Redirect({
         ...originalRedirect, // Copy properties from the original redirect
+        id: nanoid(),
         description: incrementDescription(originalRedirect.description)
     });
 
