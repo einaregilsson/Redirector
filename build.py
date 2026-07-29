@@ -7,8 +7,8 @@ def get_files_to_zip():
 	exclude = [
 		r'\.(py|sh|pem)$', #file endings
 		r'(\\|/)\.', #hidden files
-		r'package\.json|icon\.html', #file names
-		r'(\\|/)(promo|unittest|build)(\\|/)' #folders
+		r'package(-lock)?\.json|vitest\.config\.js|icon\.html', #file names
+		r'(\\|/)(promo|unittest|build|coverage|node_modules)(\\|/)' #folders
 	]
 
 	zippable_files = []

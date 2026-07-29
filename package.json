@@ -1,0 +1,17 @@
+{
+  "name": "redirector-extension",
+  "version": "3.5.4",
+  "private": true,
+  "description": "Testing and validation tooling for the Redirector browser extension.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint:extension": "web-ext lint --source-dir . --self-hosted --ignore-files node_modules coverage unittest package.json package-lock.json vitest.config.js PLAN.md"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.10",
+    "vitest": "^4.1.10",
+    "web-ext": "^10.5.0"
+  }
+}
