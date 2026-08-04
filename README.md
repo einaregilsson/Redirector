@@ -96,29 +96,6 @@ Go directly to frequently used DuckDuckGo bangs to avoid intermediary network re
 - Description: DuckDuckGo → Google !bang shortcut (prefix OR suffix)
 - Pattern Description: Avoid extraneous + in URL with two separate patterns
 
-## Testing
-
-This repository uses a Node-based test toolchain for fast, repeatable extension testing. Node is the practical default for most browser add-on test suites because extension code is JavaScript, CI support is straightforward, and browser APIs such as `chrome.storage` and `chrome.webRequest` can be mocked for deterministic coverage.
-
-Run the suite with:
-
-```sh
-npm install
-npm test
-npm run test:coverage
-npm run lint:extension
-```
-
-Testing best practices for this add-on:
-
-- Test pure redirect logic heavily in Node. Rules, wildcard/regex matching, capture replacement, excludes, disabled behavior, and URL processing should not need a real browser.
-- Mock browser APIs for integration coverage. Background-script tests load the extension scripts in a `vm` sandbox with mocked `chrome`, storage, tabs, webRequest, webNavigation, timers, `navigator`, and `window.matchMedia`.
-- Use Mozilla's `web-ext lint` as the extension-specific validation step.
-- Keep real-browser automation small and high-value. Prefer a few Firefox smoke flows that temporarily install the add-on and verify actual redirects, rather than duplicating all unit cases in a browser.
-- Prioritize Firefox first. Chromium automation can be added later once the Firefox smoke path is stable.
-
-Full Firefox E2E automation is intentionally deferred for now. When added, use Selenium/geckodriver or WebDriver BiDi and install the add-on temporarily for the test session.
-
 ## Dark Theme
 If you are a Firefox user and use a dark theme, you can add these lines to your `userChrome.css` file to make Redirector's extension button more visible:
 
